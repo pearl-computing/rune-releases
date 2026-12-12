@@ -2,14 +2,15 @@
 set -eu
 
 repository="pearl-computing/rune-releases"
+app="rune"
 version=
 bin_dir="${HOME:?HOME is required}/.local/bin"
 temporary_root=
 temporary_binary=
 
 fail() {
-  echo "Rune installation failed: $*" >&2
-  echo "The previous Rune executable was preserved. Fix the reported problem and retry." >&2
+  echo "$app installation failed: $*" >&2
+  echo "The previous $app executable was preserved. Fix the reported problem and retry." >&2
   exit 1
 }
 
@@ -26,12 +27,17 @@ trap cleanup 0
 trap 'exit 130' HUP INT TERM
 
 usage() {
-  echo "usage: install.sh [--version X.Y.Z] [--bin-dir DIR]" >&2
+  echo "usage: install.sh [--app rune|flint|currents|reef|cortex|remora] [--version X.Y.Z] [--bin-dir DIR]" >&2
   exit 2
 }
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --app)
+      [ "$#" -ge 2 ] || usage
+      app="$2"
+      shift 2
+      ;;
     --version)
       [ "$#" -ge 2 ] || usage
       version="${2#v}"
@@ -51,7 +57,12 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-echo "Installing Rune means that you accept the Rune Personal Use License Agreement:" >&2
+case "$app" in
+  rune|flint|currents|reef|cortex|remora) ;;
+  *) fail "unsupported app: $app (expected rune, flint, currents, reef, cortex, or remora)" ;;
+esac
+
+echo "Installing $app means that you accept the Rune Personal Use License Agreement:" >&2
 echo "https://github.com/pearl-computing/rune-releases/blob/main/LICENSE" >&2
 
 if [ -z "$version" ]; then
@@ -59,7 +70,7 @@ if [ -z "$version" ]; then
   if ! effective_latest="$(curl --fail --silent --show-error --location \
     --proto '=https' --max-redirs 3 --output /dev/null \
     --write-out '%{url_effective}' "$latest_url")"; then
-    fail "cannot resolve the latest stable Rune release"
+    fail "cannot resolve the latest stable release"
   fi
   latest_host="$(printf '%s\n' "$effective_latest" | sed -n 's#^https://\([^/:]*\).*#\1#p')"
   [ "$latest_host" = "github.com" ] || \
@@ -91,9 +102,9 @@ if [ ! -d "$bin_dir" ]; then
 fi
 [ -w "$bin_dir" ] || fail "install directory is not writable: $bin_dir"
 
-temporary_root="$(mktemp -d "${TMPDIR:-/tmp}/rune-install.XXXXXX")" || \
+temporary_root="$(mktemp -d "${TMPDIR:-/tmp}/${app}-install.XXXXXX")" || \
   fail "cannot create temporary download directory"
-archive_name="rune-${version}-${target}.tar.gz"
+archive_name="${app}-${version}-${target}.tar.gz"
 archive="$temporary_root/$archive_name"
 checksum_asset="$archive_name.sha256"
 checksum="$temporary_root/$checksum_asset"
@@ -138,39 +149,39 @@ fi
 if ! members="$(tar -tzf "$archive")"; then
   fail "release archive is malformed"
 fi
-rune_member=
-rune_count=0
+bin_member=
+bin_count=0
 while IFS= read -r member; do
   [ -n "$member" ] || continue
   case "$member" in
     /*|../*|*/../*|*/..) fail "release archive contains an unsafe path: $member" ;;
   esac
   case "$member" in
-    rune|./rune)
-      rune_member="$member"
-      rune_count=$((rune_count + 1))
+    "$app"|"./$app")
+      bin_member="$member"
+      bin_count=$((bin_count + 1))
       ;;
   esac
 done <<EOF
 $members
 EOF
-[ "$rune_count" -eq 1 ] || fail "release archive must contain exactly one rune executable"
+[ "$bin_count" -eq 1 ] || fail "release archive must contain exactly one $app executable"
 
 extract_dir="$temporary_root/extract"
 mkdir "$extract_dir" || fail "cannot create archive inspection directory"
-tar -xzf "$archive" -C "$extract_dir" "$rune_member" || fail "cannot extract Rune executable"
-candidate="$extract_dir/rune"
-[ -f "$candidate" ] && [ ! -L "$candidate" ] || fail "Rune archive member is not a regular file"
+tar -xzf "$archive" -C "$extract_dir" "$bin_member" || fail "cannot extract $app executable"
+candidate="$extract_dir/$app"
+[ -f "$candidate" ] && [ ! -L "$candidate" ] || fail "$app archive member is not a regular file"
 
-temporary_binary="$(mktemp "$bin_dir/.rune.tmp.XXXXXX")" || \
+temporary_binary="$(mktemp "$bin_dir/.${app}.tmp.XXXXXX")" || \
   fail "cannot create temporary executable in $bin_dir"
-install -m 0755 "$candidate" "$temporary_binary" || fail "cannot stage Rune executable"
-if ! actual_version="$($temporary_binary --version 2>/dev/null)"; then
-  fail "staged Rune executable did not run"
+install -m 0755 "$candidate" "$temporary_binary" || fail "cannot stage $app executable"
+if ! actual_version="$("$temporary_binary" --version 2>/dev/null)"; then
+  fail "staged $app executable did not run"
 fi
-[ "$actual_version" = "rune $version" ] || \
-  fail "staged Rune version mismatch: expected rune $version, found $actual_version"
+[ "$actual_version" = "$app $version" ] || \
+  fail "staged $app version mismatch: expected $app $version, found $actual_version"
 
-mv -f "$temporary_binary" "$bin_dir/rune" || fail "cannot atomically replace $bin_dir/rune"
+mv -f "$temporary_binary" "$bin_dir/$app" || fail "cannot atomically replace $bin_dir/$app"
 temporary_binary=
-echo "Installed Rune $version to $bin_dir/rune"
+echo "Installed $app $version to $bin_dir/$app"
