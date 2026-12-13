@@ -27,7 +27,7 @@ trap cleanup 0
 trap 'exit 130' HUP INT TERM
 
 usage() {
-  echo "usage: install.sh [--app rune|flint|currents|reef|cortex|remora] [--version X.Y.Z] [--bin-dir DIR]" >&2
+  echo "usage: install.sh [--app rune|flint|currents|reef|remora] [--version X.Y.Z] [--bin-dir DIR]" >&2
   exit 2
 }
 
@@ -58,8 +58,8 @@ while [ "$#" -gt 0 ]; do
 done
 
 case "$app" in
-  rune|flint|currents|reef|cortex|remora) ;;
-  *) fail "unsupported app: $app (expected rune, flint, currents, reef, cortex, or remora)" ;;
+  rune|flint|currents|reef|remora) ;;
+  *) fail "unsupported app: $app (expected rune, flint, currents, reef, or remora)" ;;
 esac
 
 echo "Installing $app means that you accept the Rune Personal Use License Agreement:" >&2
