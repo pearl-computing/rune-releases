@@ -1,11 +1,16 @@
 Rune Personal Use License Agreement
 
-Copyright (c) 2026 Ryan Cook. All rights reserved.
+Copyright (c) 2026 COOKRN LLC. All rights reserved.
 
-This Rune Personal Use License Agreement (the "Agreement") is between Ryan Cook
+This Rune Personal Use License Agreement (the "Agreement") is between COOKRN LLC
 (the "Licensor") and the individual who downloads, installs, copies, or uses Rune
-("you"). By downloading, installing, copying, or using Rune, you accept this
-Agreement. If you do not accept it, do not download, install, copy, or use Rune.
+("you"). In this Agreement, "Rune" means the Rune runtime, SDK, CLI, and all
+published Rune applications, forged standalone binaries, packages, installers,
+and related files distributed by the Licensor under or with this Agreement,
+including without limitation Rune, Flint, Currents, Reef, Remora, and any other
+published application distributed by the Licensor with this Agreement. By
+downloading, installing, copying, or using Rune, you accept this Agreement. If
+you do not accept it, do not download, install, copy, or use Rune.
 
 1. License Grant
 
@@ -22,7 +27,7 @@ business activity, professional activity, employment, or commercial advantage.
 
 2. Restrictions
 
-Without a separate written license from Ryan Cook (the Licensor), you may not:
+Without a separate written license from COOKRN LLC (the Licensor), you may not:
 
 - make commercial or organizational use of Rune, including internal company use;
 - use Rune for employment, consulting, or other paid services;
@@ -68,7 +73,9 @@ may not use, export, or re-export Rune in violation of those laws.
 
 8. Release Boundary
 
-This Agreement applies only to a Rune release whose files include this Agreement.
+This Agreement applies only to a Rune or published application release whose
+files include this Agreement (including Rune, Flint, Currents, Reef, Remora, and
+any other published application distributed by the Licensor with this Agreement).
 This Agreement applies to Rune v0.1.5 and later releases that include it. It does
 not relicense Rune v0.1.4 or an earlier asset, which retains its prior license
 terms.
